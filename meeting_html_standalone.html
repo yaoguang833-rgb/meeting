@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大型会议证表卡自动生成系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #c62828 0%, #d32f2f 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: white;
+            font-size: 15px;
+            font-weight: 500;
+            color: #555;
+            white-space: nowrap;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            background: #f5f5f5;
+        }
+        
+        .tab.active {
+            background: #c62828;
+            color: white;
+            border-bottom-color: #b71c1c;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .content {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .toolbar {
+            background: #f5f5f5;
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1976D2;
+        }
+        
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #388E3C;
+        }
+        
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        
+        th {
+            background: #c62828;
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .grid {
+            display: grid;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+        
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        }
+        
+        .card {
+            border: 3px solid #c62828;
+            border-radius: 10px;
+            padding: 20px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .card-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #c62828;
+            margin-bottom: 10px;
+        }
+        
+        .card-subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .nameplate {
+            border: 4px solid #b71c1c;
+            border-radius: 10px;
+            padding: 40px;
+            background: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .nameplate-name {
+            font-size: 48px;
+            font-weight: bold;
+            color: #b71c1c;
+            margin-bottom: 20px;
+        }
+        
+        .nameplate-position {
+            font-size: 20px;
+            color: #555;
+        }
+        
+        .badge {
+            border: 4px solid #c62828;
+            border-radius: 15px;
+            padding: 25px;
+            background: linear-gradient(135deg, #fff 0%, #ffebee 100%);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .badge-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+        
+        .badge-name {
+            font-size: 32px;
+            font-weight: bold;
+            color: #c62828;
+            margin-bottom: 15px;
+        }
+        
+        .badge-info {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 10px;
+        }
+        
+        .badge-contact {
+            font-size: 12px;
+            color: #999;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+        }
+        
+        .photo-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .photo-card {
+            width: 120px;
+            height: 140px;
+            border: 2px solid #c62828;
+            border-radius: 8px;
+            padding: 10px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .photo-card-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #c62828;
+            margin-bottom: 5px;
+        }
+        
+        .photo-card-rank {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .empty-state {
+            padding: 80px 20px;
+            text-align: center;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .action-links {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-link {
+            color: #2196F3;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .action-link:hover {
+            text-decoration: underline;
+        }
+        
+        .action-link.danger {
+            color: #f44336;
+        }
+        
+        @media print {
+            .header, .tabs, .toolbar {
+                display: none;
+            }
+            
+            .container {
+                margin: 0;
+                max-width: 100%;
+            }
+            
+            .content {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>大型会议证表卡自动生成系统</h1>
+        <p>Conference Management & Documentation System</p>
+    </div>
+    
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('人员名单')">人员名单</button>
+        <button class="tab" onclick="switchTab('座次图')">座次图</button>
+        <button class="tab" onclick="switchTab('签到表')">签到表</button>
+        <button class="tab" onclick="switchTab('桌牌')">桌牌</button>
+        <button class="tab" onclick="switchTab('胸卡')">胸卡</button>
+        <button class="tab" onclick="switchTab('合影站位图')">合影站位图</button>
+    </div>
+    
+    <div class="container">
+        <div class="content">
+            <div id="toolbar" class="toolbar hidden">
+                <button class="btn btn-success" onclick="window.print()">打印</button>
+                <button class="btn btn-primary" onclick="downloadPDF()">下载PDF</button>
+            </div>
+            
+            <div id="content" class="main-content"></div>
+        </div>
+    </div>
+
+    <script>
+        let attendees = [];
+        let currentTab = '人员名单';
+        let editingId = null;
+        
+        const sampleData = [
+            { id: 1, name: '宋江', rank: '天罡', position: '梁山泊总兵都头领', room: '雁台东正房', contact: '呼保义' },
+            { id: 2, name: '卢俊义', rank: '天罡', position: '梁山泊总兵都头领', room: '雁台西正房', contact: '玉麒麟' },
+            { id: 3, name: '吴用', rank: '天罡', position: '掌管机密军师', room: '雁台东正房', contact: '智多星' },
+            { id: 4, name: '公孙胜', rank: '天罡', position: '掌管机密军师', room: '雁台西正房', contact: '入云龙' },
+            { id: 5, name: '关胜', rank: '天罡', position: '马军五虎将', room: '六关之外正东旱寨', contact: '大刀' },
+            { id: 6, name: '林冲', rank: '天罡', position: '马军五虎将', room: '六关之外正西旱寨', contact: '豹子头' },
+            { id: 7, name: '秦明', rank: '天罡', position: '马军五虎将', room: '六关之外正南旱寨', contact: '霹雳火' },
+            { id: 8, name: '呼延灼', rank: '天罡', position: '马军五虎将', room: '六关之外正北旱寨', contact: '双鞭' }
+        ];
+        
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            document.querySelectorAll('.tab').forEach(t => {
+                t.classList.remove('active');
+                if (t.textContent === tab) {
+                    t.classList.add('active');
+                }
+            });
+            
+            const toolbar = document.getElementById('toolbar');
+            if (tab === '人员名单') {
+                toolbar.classList.add('hidden');
+            } else {
+                toolbar.classList.remove('hidden');
+            }
+            
+            render();
+        }
+        
+        function loadSample() {
+            attendees = [...sampleData];
+            render();
+        }
+        
+        function addAttendee() {
+            const newId = attendees.length > 0 ? Math.max(...attendees.map(a => a.id)) + 1 : 1;
+            attendees.push({
+                id: newId,
+                name: '新人员',
+                rank: '待填写',
+                position: '待填写',
+                room: '待填写',
+                contact: '待填写'
+            });
+            render();
+        }
+        
+        function editAttendee(id) {
+            editingId = id;
+            render();
+        }
+        
+        function saveAttendee(id) {
+            const inputs = document.querySelectorAll(`#row-${id} input`);
+            const attendee = attendees.find(a => a.id === id);
+            
+            attendee.name = inputs[0].value;
+            attendee.rank = inputs[1].value;
+            attendee.position = inputs[2].value;
+            attendee.room = inputs[3].value;
+            attendee.contact = inputs[4].value;
+            
+            editingId = null;
+            render();
+        }
+        
+        function cancelEdit() {
+            editingId = null;
+            render();
+        }
+        
+        function deleteAttendee(id) {
+            if (confirm('确认删除该人员？')) {
+                attendees = attendees.filter(a => a.id !== id);
+                render();
+            }
+        }
+        
+        function renderAttendeeList() {
+            if (attendees.length === 0) {
+                return `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h3>暂无人员数据</h3>
+                        <p>请点击下方按钮加载示例数据</p>
+                        <br>
+                        <button class="btn btn-primary" onclick="loadSample()">加载示例数据</button>
+                        <button class="btn btn-success" onclick="addAttendee()">添加人员</button>
+                    </div>
+                `;
+            }
+            
+            return `
+                <button class="btn btn-primary" onclick="loadSample()">加载示例数据</button>
+                <button class="btn btn-success" onclick="addAttendee()">添加人员</button>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>编号</th>
+                            <th>姓名</th>
+                            <th>职级</th>
+                            <th>单位及职务</th>
+                            <th>住宿房间号</th>
+                            <th>联系方式</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${attendees.map(a => `
+                            <tr id="row-${a.id}">
+                                <td>${a.id}</td>
+                                <td>${editingId === a.id ? `<input value="${a.name}">` : a.name}</td>
+                                <td>${editingId === a.id ? `<input value="${a.rank}">` : a.rank}</td>
+                                <td>${editingId === a.id ? `<input value="${a.position}">` : a.position}</td>
+                                <td>${editingId === a.id ? `<input value="${a.room}">` : a.room}</td>
+                                <td>${editingId === a.id ? `<input value="${a.contact}">` : a.contact}</td>
+                                <td>
+                                    ${editingId === a.id ? `
+                                        <div class="action-links">
+                                            <a class="action-link" onclick="saveAttendee(${a.id})">保存</a>
+                                            <a class="action-link" onclick="cancelEdit()">取消</a>
+                                        </div>
+                                    ` : `
+                                        <div class="action-links">
+                                            <a class="action-link" onclick="editAttendee(${a.id})">编辑</a>
+                                            <a class="action-link danger" onclick="deleteAttendee(${a.id})">删除</a>
+                                        </div>
+                                    `}
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+        
+        function renderSeating() {
+            if (attendees.length === 0) {
+                return '<div class="empty-state"><div class="empty-state-icon">🪑</div><h3>请先添加人员名单</h3></div>';
+            }
+            
+            return `
+                <div class="grid grid-3">
+                    ${attendees.map((a, i) => `
+                        <div class="card">
+                            <div style="font-size: 14px; color: #999; margin-bottom: 10px;">座位 ${i + 1}</div>
+                            <div class="card-title">${a.name}</div>
+                            <div class="card-subtitle">${a.position}</div>
+                            <div style="font-size: 12px; color: #999; margin-top: 10px;">${a.rank}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        function renderSignIn() {
+            if (attendees.length === 0) {
+                return '<div class="empty-state"><div class="empty-state-icon">✍️</div><h3>请先添加人员名单</h3></div>';
+            }
+            
+            return `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>姓名</th>
+                            <th>职级</th>
+                            <th>单位及职务</th>
+                            <th>住宿房间号</th>
+                            <th>签到</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${attendees.map((a, i) => `
+                            <tr>
+                                <td>${i + 1}</td>
+                                <td><strong>${a.name}</strong></td>
+                                <td>${a.rank}</td>
+                                <td>${a.position}</td>
+                                <td>${a.room}</td>
+                                <td style="width: 120px;"></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+        
+        function renderNamePlates() {
+            if (attendees.length === 0) {
+                return '<div class="empty-state"><div class="empty-state-icon">📛</div><h3>请先添加人员名单</h3></div>';
+            }
+            
+            return `
+                <div class="grid grid-2">
+                    ${attendees.map(a => `
+                        <div class="nameplate">
+                            <div class="nameplate-name">${a.name}</div>
+                            <div class="nameplate-position">${a.position}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        function renderBadges() {
+            if (attendees.length === 0) {
+                return '<div class="empty-state"><div class="empty-state-icon">🎫</div><h3>请先添加人员名单</h3></div>';
+            }
+            
+            return `
+                <div class="grid grid-3">
+                    ${attendees.map(a => `
+                        <div class="badge">
+                            <div class="badge-label">大会胸卡</div>
+                            <div class="badge-name">${a.name}</div>
+                            <div class="badge-info">${a.position}</div>
+                            <div class="badge-contact">${a.contact}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        function renderPhotoLayout() {
+            if (attendees.length === 0) {
+                return '<div class="empty-state"><div class="empty-state-icon">📸</div><h3>请先添加人员名单</h3></div>';
+            }
+            
+            return `
+                <h2 style="text-align: center; color: #c62828; font-size: 28px; margin-bottom: 20px;">合影站位图</h2>
+                <div class="photo-grid">
+                    ${attendees.map(a => `
+                        <div class="photo-card">
+                            <div class="photo-card-name">${a.name}</div>
+                            <div class="photo-card-rank">${a.rank}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        function render() {
+            const content = document.getElementById('content');
+            
+            switch(currentTab) {
+                case '人员名单':
+                    content.innerHTML = renderAttendeeList();
+                    break;
+                case '座次图':
+                    content.innerHTML = renderSeating();
+                    break;
+                case '签到表':
+                    content.innerHTML = renderSignIn();
+                    break;
+                case '桌牌':
+                    content.innerHTML = renderNamePlates();
+                    break;
+                case '胸卡':
+                    content.innerHTML = renderBadges();
+                    break;
+                case '合影站位图':
+                    content.innerHTML = renderPhotoLayout();
+                    break;
+            }
+        }
+        
+        function downloadPDF() {
+            alert('提示：请使用浏览器的打印功能，选择"另存为PDF"来保存文档');
+            window.print();
+        }
+        
+        // 初始化
+        render();
+    </script>
+</body>
+</html>
